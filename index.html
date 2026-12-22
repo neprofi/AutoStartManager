@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление автозагрузкой</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html, body { height: 100%; overflow: hidden; }
+        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 20px; display: flex; justify-content: center; align-items: stretch; }
+        .container { background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 100%; max-width: 1200px; padding: 30px; display: flex; flex-direction: column; overflow: hidden; max-height: calc(100vh - 40px); }
+        h1 { color: #1e3c72; font-size: 28px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        h1::before { content: '⚙️'; font-size: 32px; }
+        .subtitle { color: #666; font-size: 14px; margin-bottom: 25px; flex-shrink: 0; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; flex-shrink: 0; }
+        .tab { padding: 12px 24px; cursor: pointer; border: none; background: transparent; font-size: 15px; font-weight: 600; color: #666; border-bottom: 3px solid transparent; transition: all 0.3s; border-radius: 8px 8px 0 0; }
+        .tab:hover { background: #f5f5f5; color: #1e3c72; }
+        .tab.active { color: #1e3c72; border-bottom-color: #1e3c72; background: #f0f4ff; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+        .btn { padding: 10px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: #1e3c72; color: #fff; }
+        .btn-primary:hover { background: #2a5298; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(30,60,114,0.3); }
+        .btn-success { background: #28a745; color: #fff; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; color: #fff; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-warning:hover { background: #e0a800; }
+        .btn-secondary { background: #6c757d; color: #fff; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-info { background: #17a2b8; color: #fff; }
+        .btn-info:hover { background: #138496; }
+        .search-box { flex: 1; min-width: 200px; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        .search-box:focus { outline: none; border-color: #1e3c72; }
+        .table-wrapper { flex: 1 1 auto; overflow: auto; min-height: 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        thead { background: #1e3c72; color: #fff; position: sticky; top: 0; z-index: 5; }
+        th { padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #1e3c72; }
+        td { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: #333; }
+        tbody tr:hover { background: #f8f9ff; }
+        tbody tr:last-child td { border-bottom: none; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-local { background: #e3f2fd; color: #1565c0; }
+        .badge-all { background: #fce4ec; color: #c2185b; }
+        .badge-enabled { background: #e8f5e9; color: #2e7d32; }
+        .badge-disabled { background: #ffebee; color: #c62828; }
+        .status-toggle { cursor: pointer; border: none; transition: transform 0.15s, box-shadow 0.15s; font-family: inherit; }
+        .status-toggle:hover { transform: scale(1.06); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .status-toggle:active { transform: scale(0.97); }
+        .actions { display: flex; gap: 6px; }
+        .action-btn { padding: 6px 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.2s; }
+        .action-btn.edit { background: #fff3cd; color: #856404; }
+        .action-btn.edit:hover { background: #ffe69c; }
+        .action-btn.delete { background: #f8d7da; color: #721c24; }
+        .action-btn.delete:hover { background: #f1aeb5; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .empty-state .icon { font-size: 64px; margin-bottom: 16px; }
+        .stats { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; flex-shrink: 0; }
+        .stat-card { background: #f8f9ff; padding: 10px 16px; border-radius: 10px; flex: 1; min-width: 110px; text-align: center; }
+        .stat-card .number { font-size: 22px; font-weight: 700; color: #1e3c72; }
+        .stat-card .label { font-size: 11px; color: #666; margin-top: 2px; }
+        .modal-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalIn 0.3s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(-20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal h2 { color: #1e3c72; margin-bottom: 18px; font-size: 20px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #1e3c72; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+        .confirm-panel { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #fff; border-radius: 12px; padding: 18px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); display: none; z-index: 999; width: 92%; max-width: 760px; border-left: 5px solid #ffc107; animation: slideUp 0.3s ease; }
+        .confirm-panel.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .confirm-panel h3 { color: #856404; font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .confirm-panel h3::before { content: '⚠️'; }
+        .confirm-list { max-height: 160px; overflow-y: auto; margin-bottom: 14px; padding: 10px; background: #fff9e6; border-radius: 8px; font-size: 13px; }
+        .confirm-list .item { padding: 5px 0; border-bottom: 1px solid #ffe69c; display: flex; align-items: center; gap: 8px; }
+        .confirm-list .item:last-child { border-bottom: none; }
+        .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .import-options { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+        .import-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer; transition: all 0.25s; }
+        .import-option:hover { border-color: #1e3c72; background: #f8f9ff; }
+        .import-option.selected { border-color: #1e3c72; background: #f0f4ff; box-shadow: 0 0 0 3px rgba(30,60,114,0.1); }
+        .import-option input[type="radio"] { width: 20px; height: 20px; accent-color: #1e3c72; margin-top: 2px; flex-shrink: 0; }
+        .import-option .option-text { flex: 1; }
+        .import-option .option-title { font-size: 14px; font-weight: 700; color: #1e3c72; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .import-option .option-desc { font-size: 12px; color: #666; line-height: 1.4; }
+        .import-option .badge-default { background: #28a745; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+        .dropzone { border: 2px dashed #c0c0c0; border-radius: 10px; padding: 22px; text-align: center; cursor: pointer; transition: all 0.25s; background: #fafafa; margin-bottom: 8px; }
+        .dropzone:hover { border-color: #1e3c72; background: #f0f4ff; }
+        .dropzone.dragover { border-color: #1e3c72; background: #e8f0ff; }
+        .dropzone .drop-icon { font-size: 32px; margin-bottom: 8px; }
+        .dropzone .drop-text { font-size: 13px; color: #555; }
+        .dropzone .drop-text strong { color: #1e3c72; }
+        .file-selected { display: none; align-items: center; gap: 10px; padding: 10px 14px; background: #e8f5e9; border: 2px solid #28a745; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+        .file-selected.active { display: flex; }
+        .file-selected .file-name { font-weight: 600; color: #2e7d32; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-selected .file-remove { background: transparent; border: none; color: #c62828; cursor: pointer; font-size: 18px; padding: 0 4px; line-height: 1; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 15px; max-height: calc(100vh - 20px); }
+            h1 { font-size: 22px; }
+            .tabs { flex-direction: column; }
+            .tab { text-align: center; }
+            th, td { padding: 8px 6px; font-size: 12px; }
+            .actions { flex-direction: column; }
+            .confirm-panel { width: 96%; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Управление автозагрузкой</h1>
+    <p class="subtitle">Добавляйте, изменяйте и удаляйте записи автозагрузки для текущего пользователя и всех пользователей</p>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('local')">👤 Локальный пользователь</button>
+        <button class="tab" onclick="switchTab('all')">👥 Все пользователи</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card"><div class="number" id="statTotal">0</div><div class="label">Всего записей</div></div>
+        <div class="stat-card"><div class="number" id="statEnabled">0</div><div class="label">Включено</div></div>
+        <div class="stat-card"><div class="number" id="statDisabled">0</div><div class="label">Отключено</div></div>
+    </div>
+
+    <div class="toolbar">
+        <button class="btn btn-primary" onclick="openModal()">➕ Добавить запись</button>
+        <button class="btn btn-success" onclick="setAllEnabled(true)">✅ Включить все</button>
+        <button class="btn btn-secondary" onclick="setAllEnabled(false)">⛔ Отключить все</button>
+        <button class="btn btn-info" onclick="exportData()">📤 Экспорт</button>
+        <button class="btn btn-warning" onclick="openImportModal()">📥 Импорт</button>
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 Поиск по имени или пути..." oninput="renderTable()">
+    </div>
+
+    <div class="table-wrapper" id="tableWrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Путь</th>
+                    <th>Тип</th>
+                    <th>Область</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="icon">📭</div>
+        <p>Нет записей в автозагрузке</p>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h2 id="modalTitle">Добавить запись</h2>
+        <div class="form-group">
+            <label>Название *</label>
+            <input type="text" id="inputName" placeholder="Например: Google Chrome">
+        </div>
+        <div class="form-group">
+            <label>Путь к программе *</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="inputPath" placeholder="C:\Program Files\...\app.exe" style="flex: 1;">
+                <button class="btn btn-secondary" onclick="pickFile()" style="padding: 10px 12px;">📂</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Аргументы (необязательно)</label>
+            <input type="text" id="inputArgs" placeholder="--start-minimized">
+        </div>
+        <div class="form-group">
+            <label>Область *</label>
+            <select id="inputScope">
+                <option value="local">Локальный пользователь</option>
+                <option value="all">Все пользователи</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Тип *</label>
+            <select id="inputType">
+                <option value="registry">Реестр (Run)</option>
+                <option value="folder">Папка автозагрузки</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Статус</label>
+            <select id="inputEnabled">
+                <option value="true">Включено</option>
+                <option value="false">Отключено</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button class="btn btn-primary" onclick="saveEntry()">Добавить в список</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="importModalOverlay">
+    <div class="modal">
+        <h2>📥 Импорт записей</h2>
+        <div class="dropzone" id="dropzone" onclick="pickImportFile()">
+            <div class="drop-icon">📂</div>
+            <div class="drop-text"><strong>Нажмите</strong>, чтобы выбрать файл, или <strong>перетащите</strong> JSON сюда</div>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display: none;" onchange="handleFileSelect(event)">
+        <div class="file-selected" id="fileSelected">
+            <span>📄</span>
+            <span class="file-name" id="fileName"></span>
+            <button class="file-remove" onclick="clearFile(event)" title="Убрать файл">✖</button>
+        </div>
+        <div style="margin-top: 16px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #555;">Режим импорта:</div>
+        <div class="import-options">
+            <label class="import-option selected" id="optionMerge" onclick="selectImportMode('merge')">
+                <input type="radio" name="importMode" value="merge" checked onchange="selectImportMode('merge')">
+                <div class="option-text">
+                    <div class="option-title">🔄 Объединить <span class="badge-default">По умолчанию</span></div>
+                    <div class="option-desc">Существующие записи остаются. Дубликаты (по названию и пути) пропускаются. Добавляются только новые.</div>
+                </div>
+            </label>
+            <label class="import-option" id="optionReplace" onclick="selectImportMode('replace')">
+                <input type="radio" name="importMode" value="replace" onchange="selectImportMode('replace')">
+                <div class="option-text">
+                    <div class="option-title">🗑️ Заменить всё</div>
+                    <div class="option-desc">Все текущие записи удаляются. Вместо них добавляются только записи из файла.</div>
+                </div>
+            </label>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeImportModal()">Отмена</button>
+            <button class="btn btn-primary" onclick="confirmImport()" id="btnConfirmImport" disabled>📥 Импортировать в список</button>
+        </div>
+    </div>
+</div>
+
+<div class="confirm-panel" id="confirmPanel">
+    <h3>Подтверждение изменений</h3>
+    <div class="confirm-list" id="confirmList"></div>
+    <div class="confirm-actions">
+        <button class="btn btn-secondary" onclick="cancelChanges()">↩️ Отменить</button>
+        <button class="btn btn-success" onclick="applyChanges()">✅ Сохранить</button>
+    </div>
+</div>
+
+<script>
+    let entries = [];
+    let currentTab = 'local';
+    let editingId = null;
+    let pendingChanges = [];
+    let importData = null;
+    let importMode = 'merge';
+    let isApplying = false;  // защита от параллельных сохранений
+    let isLoading = false;   // защита от наложения запросов загрузки
+
+    
+    async function loadEntries() {
+        if (isLoading) return;
+        if (isApplying) return;
+        isLoading = true;
+        try {
+            const raw = await window.pywebview.api.get_entries(currentTab);
+            const data = JSON.parse(raw);
+            entries = data.map((e, i) => ({ ...e, id: i + 1 }));
+            renderTable();
+        } catch (err) {
+            showNotification('❌ Ошибка загрузки: ' + err.message, 'error');
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    async function checkAdmin() {
+        try {
+            const raw = await window.pywebview.api.is_admin();
+            const data = JSON.parse(raw);
+            if (!data.is_admin) {
+                showNotification('⚠️ Нет прав администратора — работа с автозагрузкой всех пользователей может быть недоступна', 'error');
+            }
+        } catch (_) {}
+    }
+
+    function getFilteredEntries() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        return entries.filter(e => !search ||
+            e.name.toLowerCase().includes(search) ||
+            (e.path || '').toLowerCase().includes(search));
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+        const wrapper = document.getElementById('tableWrapper');
+        const filtered = getFilteredEntries();
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '';
+            wrapper.style.display = 'none';
+            emptyState.style.display = 'flex';
+        } else {
+            emptyState.style.display = 'none';
+            wrapper.style.display = 'block';
+            tbody.innerHTML = filtered.map(e => `
+                <tr>
+                    <td><strong>${escapeHtml(e.name)}</strong></td>
+                    <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(e.path)}">${escapeHtml(e.path)}</td>
+                    <td>${typeLabel(e.type)}</td>
+                    <td><span class="badge badge-${e.scope}">${e.scope === 'local' ? 'Пользователь' : 'Все'}</span></td>
+                    <td>
+                        <button class="badge status-toggle badge-${e.enabled ? 'enabled' : 'disabled'}"
+                                onclick="toggleEntry(${e.id})" title="Нажмите, чтобы переключить">
+                            ${e.enabled ? 'Вкл' : 'Выкл'}
+                        </button>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn edit" onclick="editEntry(${e.id})" title="Редактировать">✏️</button>
+                            <button class="action-btn delete" onclick="deleteEntry(${e.id})" title="Удалить">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        updateStats();
+    }
+
+    function typeLabel(type) {
+        return { registry: 'Реестр', folder: 'Папка', task: 'Планировщик', service: 'Служба' }[type] || type;
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function updateStats() {
+        document.getElementById('statTotal').textContent = entries.length;
+        document.getElementById('statEnabled').textContent = entries.filter(e => e.enabled).length;
+        document.getElementById('statDisabled').textContent = entries.filter(e => !e.enabled).length;
+    }
+
+    function switchTab(tab) {
+        if (pendingChanges.length > 0) {
+            if (!confirm('Есть несохранённые изменения. Переключить вкладку и потерять их?')) return;
+        }
+        currentTab = tab;
+        document.querySelectorAll('.tab').forEach((t, i) => {
+            t.classList.toggle('active', (i === 0 && tab === 'local') || (i === 1 && tab === 'all'));
+        });
+        loadEntries();
+    }
+
+    function openModal(entry = null) {
+        const modal = document.getElementById('modalOverlay');
+        const title = document.getElementById('modalTitle');
+        if (entry) {
+            editingId = entry.id;
+            title.textContent = 'Редактировать запись';
+            document.getElementById('inputName').value = entry.name;
+            document.getElementById('inputPath').value = entry.path;
+            document.getElementById('inputArgs').value = entry.args || '';
+            document.getElementById('inputScope').value = entry.scope;
+            document.getElementById('inputType').value = entry.type;
+            document.getElementById('inputEnabled').value = entry.enabled ? 'true' : 'false';
+        } else {
+            editingId = null;
+            title.textContent = 'Добавить запись';
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputPath').value = '';
+            document.getElementById('inputArgs').value = '';
+            document.getElementById('inputScope').value = currentTab;
+            document.getElementById('inputType').value = 'registry';
+            document.getElementById('inputEnabled').value = 'true';
+        }
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+        editingId = null;
+    }
+
+    function saveEntry() {
+        const name = document.getElementById('inputName').value.trim();
+        const path = document.getElementById('inputPath').value.trim();
+        const args = document.getElementById('inputArgs').value.trim();
+        const scope = document.getElementById('inputScope').value;
+        const type = document.getElementById('inputType').value;
+        const enabled = document.getElementById('inputEnabled').value === 'true';
+
+        if (!name || !path) { alert('Заполните обязательные поля: Название и Путь'); return; }
+
+        if (editingId) {
+            const oldEntry = { ...entries.find(e => e.id === editingId) };
+            const idx = entries.findIndex(e => e.id === editingId);
+            entries[idx] = { ...entries[idx], name, path, args, scope, type, enabled };
+            pendingChanges.push({ type: 'edit', entry: { ...entries[idx] }, oldEntry });
+        } else {
+            const newId = entries.length ? Math.max(...entries.map(e => e.id)) + 1 : 1;
+            const newEntry = { id: newId, name, path, args, scope, type, enabled };
+            entries.push(newEntry);
+            pendingChanges.push({ type: 'add', entry: newEntry });
+        }
+        closeModal();
+        renderTable();
+        updateConfirmPanel();
+    }
+
+    function editEntry(id) {
+        const entry = entries.find(e => e.id === id);
+        if (entry) openModal(entry);
+    }
+
+    function deleteEntry(id) {
+        const entry = entries.find(e => e.id === id);
+        if (!entry) return;
+        entries = entries.filter(e => e.id !== id);
+        pendingChanges.push({ type: 'delete', entry: { ...entry } });
+        renderTable();
+        updateConfirmPanel();
+    }
+
+    function toggleEntry(id) {
+        const entry = entries.find(e => e.id === id);
+        if (!entry) return;
+        const oldEnabled = entry.enabled;
+        entry.enabled = !entry.enabled;
+        pendingChanges.push({ type: 'toggle', entry: { ...entry }, oldEnabled });
+        renderTable();
+        updateConfirmPanel();
+    }
+
+    function setAllEnabled(value) {
+        let changed = 0;
+        entries.forEach(e => {
+            if (e.enabled !== value) {
+                const oldEnabled = e.enabled;
+                e.enabled = value;
+                pendingChanges.push({ type: 'toggle', entry: { ...e }, oldEnabled });
+                changed++;
+            }
+        });
+        if (changed === 0) {
+            showNotification(value ? 'Все записи уже включены' : 'Все записи уже отключены');
+            return;
+        }
+        renderTable();
+        updateConfirmPanel();
+    }
+
+    function pickFile() {
+        window.pywebview.api.pick_file().then(raw => {
+            const data = JSON.parse(raw);
+            if (data.path) document.getElementById('inputPath').value = data.path;
+        }).catch(err => showNotification('❌ Ошибка выбора файла: ' + err.message, 'error'));
+    }
+
+    // ==================== ЭКСПОРТ С ДИАЛОГОМ СОХРАНЕНИЯ ====================
+    async function exportData() {
+        try {
+            const content = JSON.stringify(entries, null, 2);
+            const name = `autostart_${currentTab}_${new Date().toISOString().slice(0,10)}.json`;
+            const raw = await window.pywebview.api.save_file(content, name);
+            const data = JSON.parse(raw);
+            if (data.cancelled) return;
+            if (data.error) { showNotification('❌ ' + data.error, 'error'); return; }
+            showNotification('✅ Сохранено: ' + data.path);
+        } catch (err) {
+            showNotification('❌ Ошибка экспорта: ' + err.message, 'error');
+        }
+    }
+
+    // ==================== ИМПОРТ ====================
+    async function pickImportFile() {
+        try {
+            const raw = await window.pywebview.api.pick_import_file();
+            const data = JSON.parse(raw);
+            if (!data.path) return;
+
+            const readRaw = await window.pywebview.api.read_file(data.path);
+            const readData = JSON.parse(readRaw);
+            if (readData.error) {
+                showNotification('❌ ' + readData.error, 'error');
+                return;
+            }
+            const fileName = data.path.split('\\').pop();
+            readImportText(readData.content, fileName);
+        } catch (err) {
+            showNotification('❌ Ошибка выбора файла: ' + err.message, 'error');
+        }
+    }
+
+    function openImportModal() {
+        importData = null;
+        importMode = 'merge';
+        document.getElementById('importFile').value = '';
+        document.getElementById('fileSelected').classList.remove('active');
+        document.getElementById('fileName').textContent = '';
+        document.getElementById('btnConfirmImport').disabled = true;
+        selectImportMode('merge');
+        document.getElementById('importModalOverlay').classList.add('active');
+    }
+    function closeImportModal() {
+        document.getElementById('importModalOverlay').classList.remove('active');
+        importData = null;
+        importMode = 'merge';
+    }
+    function selectImportMode(mode) {
+        importMode = mode;
+        document.getElementById('optionMerge').classList.toggle('selected', mode === 'merge');
+        document.getElementById('optionReplace').classList.toggle('selected', mode === 'replace');
+        document.querySelector(`input[name="importMode"][value="${mode}"]`).checked = true;
+    }
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) readImportFile(file);
+    }
+    function readImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                let list = null;
+                if (Array.isArray(parsed)) list = parsed;
+                else if (parsed && Array.isArray(parsed.entries)) list = parsed.entries;
+                if (!list) { showNotification('❌ Неверный формат файла', 'error'); return; }
+                const normalized = list
+                    .filter(x => x && typeof x === 'object' && x.name && x.path)
+                    .map((x, i) => ({
+                        id: (typeof x.id === 'number' ? x.id : Date.now() + i),
+                        name: String(x.name),
+                        path: String(x.path),
+                        args: String(x.args || ''),
+                        scope: x.scope === 'all' ? 'all' : 'local',
+                        type: ['registry', 'folder', 'task', 'service'].includes(x.type) ? x.type : 'registry',
+                        enabled: x.enabled !== false
+                    }));
+                if (normalized.length === 0) { showNotification('❌ Нет корректных записей', 'error'); return; }
+                importData = normalized;
+                document.getElementById('fileName').textContent = `${file.name} — ${normalized.length} записей`;
+                document.getElementById('fileSelected').classList.add('active');
+                document.getElementById('btnConfirmImport').disabled = false;
+            } catch (err) {
+                showNotification('❌ Ошибка чтения файла: ' + err.message, 'error');
+            }
+        };
+        reader.readAsText(file);
+    }
+    function readImportFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => readImportText(e.target.result, file.name);
+    reader.readAsText(file);
+}
+
+function readImportText(text, fileName) {
+    try {
+        const parsed = JSON.parse(text);
+        let list = null;
+        if (Array.isArray(parsed)) list = parsed;
+        else if (parsed && Array.isArray(parsed.entries)) list = parsed.entries;
+        if (!list) { showNotification('❌ Неверный формат файла', 'error'); return; }
+
+        const normalized = list
+            .filter(x => x && typeof x === 'object' && x.name && x.path)
+            .map((x, i) => ({
+                id: (typeof x.id === 'number' ? x.id : Date.now() + i),
+                name: String(x.name),
+                path: String(x.path),
+                args: String(x.args || ''),
+                scope: x.scope === 'all' ? 'all' : 'local',
+                type: ['registry', 'folder', 'task', 'service'].includes(x.type) ? x.type : 'registry',
+                enabled: x.enabled !== false
+            }));
+
+        if (normalized.length === 0) {
+            showNotification('❌ Нет корректных записей', 'error');
+            return;
+        }
+        importData = normalized;
+        document.getElementById('fileName').textContent = `${fileName} — ${normalized.length} записей`;
+        document.getElementById('fileSelected').classList.add('active');
+        document.getElementById('btnConfirmImport').disabled = false;
+    } catch (err) {
+        showNotification('❌ Ошибка чтения файла: ' + err.message, 'error');
+    }
+}
+    function clearFile(event) {
+        event.stopPropagation();
+        importData = null;
+        document.getElementById('importFile').value = '';
+        document.getElementById('fileSelected').classList.remove('active');
+        document.getElementById('fileName').textContent = '';
+        document.getElementById('btnConfirmImport').disabled = true;
+    }
+    (function setupDropzone() {
+        const dz = document.getElementById('dropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); }));
+        ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('dragover'); }));
+        dz.addEventListener('drop', e => {
+            const file = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) readImportFile(file);
+        });
+    })();
+    function confirmImport() {
+        if (!importData || importData.length === 0) { showNotification('❌ Файл не выбран', 'error'); return; }
+        if (importMode === 'merge') importMerge(); else importReplace();
+        closeImportModal();
+        renderTable();
+        updateConfirmPanel();
+    }
+    function importMerge() {
+        const existingKeys = new Set(entries.map(e => `${(e.name || '').toLowerCase()}|${(e.path || '').toLowerCase()}`));
+        let maxId = entries.length ? Math.max(...entries.map(e => e.id)) : 0;
+        let added = 0, skipped = 0;
+        importData.forEach(item => {
+            const key = `${item.name.toLowerCase()}|${item.path.toLowerCase()}`;
+            if (existingKeys.has(key)) { skipped++; return; }
+            const newEntry = { ...item, id: ++maxId };
+            entries.push(newEntry);
+            existingKeys.add(key);
+            added++;
+            pendingChanges.push({ type: 'import', entry: newEntry, importMode: 'merge' });
+        });
+        showNotification(`📥 Объединение: добавлено ${added}, пропущено ${skipped}`);
+    }
+    function importReplace() {
+        const oldEntries = entries.map(e => ({ ...e }));
+        let maxId = 0;
+        const newEntries = importData.map(item => ({ ...item, id: ++maxId }));
+        entries = newEntries;
+        pendingChanges.push({
+            type: 'import', importMode: 'replace',
+            oldEntries, newEntries: newEntries.map(e => ({ ...e })),
+            entry: { name: `Заменено на ${newEntries.length} записей` }
+        });
+        showNotification(`📥 Замена: ${oldEntries.length} → ${newEntries.length}`);
+    }
+
+    // ==================== ПОДТВЕРЖДЕНИЕ ====================
+    function updateConfirmPanel() {
+        const panel = document.getElementById('confirmPanel');
+        const list = document.getElementById('confirmList');
+        if (pendingChanges.length === 0) { panel.classList.remove('active'); return; }
+        panel.classList.add('active');
+        const typeLabels = { add: 'Добавление', edit: 'Изменение', delete: 'Удаление', toggle: 'Переключение', import: 'Импорт' };
+        list.innerHTML = pendingChanges.map(c => {
+            let detail = '';
+            if (c.type === 'import') {
+                detail = c.importMode === 'replace'
+                    ? `Замена: ${c.oldEntries.length} → ${c.newEntries.length}`
+                    : `Объединение: +${c.entry.name} (${c.entry.scope === 'local' ? 'Пользователь' : 'Все'})`;
+            } else if (c.type === 'toggle') {
+                detail = `${c.entry.name}: ${c.oldEnabled ? 'Вкл' : 'Выкл'} → ${c.entry.enabled ? 'Вкл' : 'Выкл'}`;
+            } else {
+                detail = `${c.entry.name} (${c.entry.scope === 'local' ? 'Пользователь' : 'Все'})`;
+            }
+            return `<div class="item ${c.type}"><strong>${typeLabels[c.type]}:</strong> ${escapeHtml(detail)}</div>`;
+        }).join('');
+    }
+
+    async function applyChanges() {
+        if (isApplying) return;
+        isApplying = true;
+        try {
+            for (const c of pendingChanges) {
+                if (c.type === 'add') {
+                    const raw = await window.pywebview.api.add_entry(c.entry);
+                    const d = JSON.parse(raw);
+                    if (d.error) { showNotification('❌ ' + d.error, 'error'); isApplying = false; return; }
+                } else if (c.type === 'edit') {
+                    await window.pywebview.api.delete_entry(c.oldEntry);
+                    const raw = await window.pywebview.api.add_entry(c.entry);
+                    const d = JSON.parse(raw);
+                    if (d.error) { showNotification('❌ ' + d.error, 'error'); isApplying = false; return; }
+                } else if (c.type === 'delete') {
+                    await window.pywebview.api.delete_entry(c.entry);
+                } else if (c.type === 'toggle') {
+                    const raw = await window.pywebview.api.toggle_entry({
+                        scope: c.entry.scope, name: c.entry.name,
+                        type: c.entry.type, enabled: c.entry.enabled
+                    });
+                    const d = JSON.parse(raw);
+                    if (d.error) { showNotification('❌ ' + d.error, 'error'); isApplying = false; return; }
+                } else if (c.type === 'import') {
+                    if (c.importMode === 'replace') {
+                        for (const old of c.oldEntries) await window.pywebview.api.delete_entry(old);
+                        for (const ne of c.newEntries) await window.pywebview.api.add_entry(ne);
+                    } else {
+                        await window.pywebview.api.add_entry(c.entry);
+                    }
+                }
+            }
+            pendingChanges = [];
+            updateConfirmPanel();
+            await loadEntries();
+            showNotification('✅ Изменения сохранены');
+        } catch (err) {
+            showNotification('❌ Ошибка сохранения: ' + err.message, 'error');
+        } finally {
+            isApplying = false;
+        }
+    }
+
+    function cancelChanges() {
+        for (let i = pendingChanges.length - 1; i >= 0; i--) {
+            const c = pendingChanges[i];
+            if (c.type === 'add') entries = entries.filter(e => e.id !== c.entry.id);
+            else if (c.type === 'edit') {
+                const idx = entries.findIndex(e => e.id === c.entry.id);
+                if (idx !== -1) entries[idx] = c.oldEntry;
+            } else if (c.type === 'delete') entries.push(c.entry);
+            else if (c.type === 'toggle') {
+                const e = entries.find(x => x.id === c.entry.id);
+                if (e) e.enabled = c.oldEnabled;
+            } else if (c.type === 'import') {
+                if (c.importMode === 'replace') entries = c.oldEntries.map(e => ({ ...e }));
+                else entries = entries.filter(e => e.id !== c.entry.id);
+            }
+        }
+        pendingChanges = [];
+        updateConfirmPanel();
+        renderTable();
+        showNotification('↩️ Изменения отменены');
+    }
+
+    function showNotification(message, type = 'success') {
+        const toast = document.createElement('div');
+        const bg = type === 'error' ? '#dc3545' : '#28a745';
+        const duration = type === 'error' ? 7000 : 6000;
+        toast.style.cssText = `
+            position: fixed; top: 20px; right: 20px; background: ${bg}; color: #fff;
+            padding: 14px 22px; border-radius: 8px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2000; max-width: 420px;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.transition = 'opacity 0.5s';
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 500);
+        }, duration);
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeModal(); closeImportModal(); }
+    });
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    document.getElementById('importModalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeImportModal(); });
+
+    // ==================== АВТООБНОВЛЕНИЕ КАЖДЫЕ 5 СЕКУНД ====================
+    setInterval(async () => {
+        if (pendingChanges.length > 0) return;
+        if (isApplying) return;
+        if (document.getElementById('modalOverlay').classList.contains('active')) return;
+        if (document.getElementById('importModalOverlay').classList.contains('active')) return;
+        await loadEntries();
+    }, 1000);
+
+    window.addEventListener('pywebviewready', () => { loadEntries(); checkAdmin(); });
+</script>
+
+</body>
+</html>
