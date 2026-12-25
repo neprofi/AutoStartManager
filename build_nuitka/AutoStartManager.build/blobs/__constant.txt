@@ -1,0 +1,323 @@
+{
+  "__bytecode.const": {
+    "blob_name": ".bytecode",
+    "blob_size": 7443683,
+    "input_size": 7475413
+  },
+  "__constants.const": {
+    "blob_name": "",
+    "blob_size": 1231,
+    "input_size": 3015
+  },
+  "module.__main__.const": {
+    "blob_name": "__main__",
+    "blob_size": 4097,
+    "input_size": 8354
+  },
+  "module.__parents_main__-preLoad.const": {
+    "blob_name": "__parents_main__-preLoad",
+    "blob_size": 129,
+    "input_size": 907
+  },
+  "module.__parents_main__.const": {
+    "blob_name": "__parents_main__",
+    "blob_size": 3904,
+    "input_size": 8032
+  },
+  "module.bottle.const": {
+    "blob_name": "bottle",
+    "blob_size": 97381,
+    "input_size": 158892
+  },
+  "module.cffi._imp_emulation.const": {
+    "blob_name": "cffi._imp_emulation",
+    "blob_size": 966,
+    "input_size": 2423
+  },
+  "module.cffi.api.const": {
+    "blob_name": "cffi.api",
+    "blob_size": 22232,
+    "input_size": 31819
+  },
+  "module.cffi.commontypes.const": {
+    "blob_name": "cffi.commontypes",
+    "blob_size": 1074,
+    "input_size": 2549
+  },
+  "module.cffi.const": {
+    "blob_name": "cffi",
+    "blob_size": 443,
+    "input_size": 1239
+  },
+  "module.cffi.cparser.const": {
+    "blob_name": "cffi.cparser",
+    "blob_size": 11015,
+    "input_size": 19540
+  },
+  "module.cffi.error.const": {
+    "blob_name": "cffi.error",
+    "blob_size": 829,
+    "input_size": 2305
+  },
+  "module.cffi.ffiplatform.const": {
+    "blob_name": "cffi.ffiplatform",
+    "blob_size": 949,
+    "input_size": 2601
+  },
+  "module.cffi.lock.const": {
+    "blob_name": "cffi.lock",
+    "blob_size": 102,
+    "input_size": 800
+  },
+  "module.cffi.model.const": {
+    "blob_name": "cffi.model",
+    "blob_size": 10025,
+    "input_size": 20066
+  },
+  "module.cffi.pkgconfig.const": {
+    "blob_name": "cffi.pkgconfig",
+    "blob_size": 2884,
+    "input_size": 4998
+  },
+  "module.cffi.vengine_cpy.const": {
+    "blob_name": "cffi.vengine_cpy",
+    "blob_size": 24732,
+    "input_size": 35080
+  },
+  "module.cffi.vengine_gen.const": {
+    "blob_name": "cffi.vengine_gen",
+    "blob_size": 12533,
+    "input_size": 20800
+  },
+  "module.cffi.verifier.const": {
+    "blob_name": "cffi.verifier",
+    "blob_size": 4085,
+    "input_size": 7868
+  },
+  "module.clr.const": {
+    "blob_name": "clr",
+    "blob_size": 115,
+    "input_size": 797
+  },
+  "module.clr_loader.const": {
+    "blob_name": "clr_loader",
+    "blob_size": 7342,
+    "input_size": 9036
+  },
+  "module.clr_loader.ffi.const": {
+    "blob_name": "clr_loader.ffi",
+    "blob_size": 1841,
+    "input_size": 3946
+  },
+  "module.clr_loader.ffi.hostfxr.const": {
+    "blob_name": "clr_loader.ffi.hostfxr",
+    "blob_size": 2944,
+    "input_size": 3710
+  },
+  "module.clr_loader.ffi.mono.const": {
+    "blob_name": "clr_loader.ffi.mono",
+    "blob_size": 1613,
+    "input_size": 2318
+  },
+  "module.clr_loader.ffi.netfx.const": {
+    "blob_name": "clr_loader.ffi.netfx",
+    "blob_size": 442,
+    "input_size": 1149
+  },
+  "module.clr_loader.hostfxr.const": {
+    "blob_name": "clr_loader.hostfxr",
+    "blob_size": 7999,
+    "input_size": 12615
+  },
+  "module.clr_loader.mono.const": {
+    "blob_name": "clr_loader.mono",
+    "blob_size": 8419,
+    "input_size": 12239
+  },
+  "module.clr_loader.netfx.const": {
+    "blob_name": "clr_loader.netfx",
+    "blob_size": 2737,
+    "input_size": 5049
+  },
+  "module.clr_loader.types.const": {
+    "blob_name": "clr_loader.types",
+    "blob_size": 9785,
+    "input_size": 14285
+  },
+  "module.clr_loader.util.clr_error.const": {
+    "blob_name": "clr_loader.util.clr_error",
+    "blob_size": 1387,
+    "input_size": 2927
+  },
+  "module.clr_loader.util.const": {
+    "blob_name": "clr_loader.util",
+    "blob_size": 1556,
+    "input_size": 3095
+  },
+  "module.clr_loader.util.coreclr_errors.const": {
+    "blob_name": "clr_loader.util.coreclr_errors",
+    "blob_size": 47930,
+    "input_size": 66297
+  },
+  "module.clr_loader.util.find.const": {
+    "blob_name": "clr_loader.util.find",
+    "blob_size": 4401,
+    "input_size": 7038
+  },
+  "module.clr_loader.util.hostfxr_errors.const": {
+    "blob_name": "clr_loader.util.hostfxr_errors",
+    "blob_size": 1524,
+    "input_size": 2704
+  },
+  "module.clr_loader.util.runtime_spec.const": {
+    "blob_name": "clr_loader.util.runtime_spec",
+    "blob_size": 3519,
+    "input_size": 5923
+  },
+  "module.multiprocessing-postLoad.const": {
+    "blob_name": "multiprocessing-postLoad",
+    "blob_size": 567,
+    "input_size": 1803
+  },
+  "module.multiprocessing-preLoad.const": {
+    "blob_name": "multiprocessing-preLoad",
+    "blob_size": 132,
+    "input_size": 894
+  },
+  "module.proxy_tools.const": {
+    "blob_name": "proxy_tools",
+    "blob_size": 4399,
+    "input_size": 12709
+  },
+  "module.pythonnet.const": {
+    "blob_name": "pythonnet",
+    "blob_size": 5269,
+    "input_size": 8022
+  },
+  "module.typing_extensions.const": {
+    "blob_name": "typing_extensions",
+    "blob_size": 60221,
+    "input_size": 86340
+  },
+  "module.webview.const": {
+    "blob_name": "webview",
+    "blob_size": 12224,
+    "input_size": 17306
+  },
+  "module.webview.dom.classlist.const": {
+    "blob_name": "webview.dom.classlist",
+    "blob_size": 1099,
+    "input_size": 3164
+  },
+  "module.webview.dom.const": {
+    "blob_name": "webview.dom",
+    "blob_size": 2364,
+    "input_size": 4486
+  },
+  "module.webview.dom.dom.const": {
+    "blob_name": "webview.dom.dom",
+    "blob_size": 4271,
+    "input_size": 6918
+  },
+  "module.webview.dom.element.const": {
+    "blob_name": "webview.dom.element",
+    "blob_size": 17030,
+    "input_size": 26847
+  },
+  "module.webview.dom.event.const": {
+    "blob_name": "webview.dom.event",
+    "blob_size": 1733,
+    "input_size": 3491
+  },
+  "module.webview.dom.propsdict.const": {
+    "blob_name": "webview.dom.propsdict",
+    "blob_size": 7771,
+    "input_size": 12094
+  },
+  "module.webview.errors.const": {
+    "blob_name": "webview.errors",
+    "blob_size": 246,
+    "input_size": 1058
+  },
+  "module.webview.event.const": {
+    "blob_name": "webview.event",
+    "blob_size": 2874,
+    "input_size": 5795
+  },
+  "module.webview.guilib.const": {
+    "blob_name": "webview.guilib",
+    "blob_size": 2436,
+    "input_size": 4908
+  },
+  "module.webview.http.const": {
+    "blob_name": "webview.http",
+    "blob_size": 6799,
+    "input_size": 11849
+  },
+  "module.webview.localization.const": {
+    "blob_name": "webview.localization",
+    "blob_size": 1039,
+    "input_size": 1995
+  },
+  "module.webview.menu.const": {
+    "blob_name": "webview.menu",
+    "blob_size": 1233,
+    "input_size": 2525
+  },
+  "module.webview.models.const": {
+    "blob_name": "webview.models",
+    "blob_size": 2229,
+    "input_size": 3764
+  },
+  "module.webview.platforms.cef.const": {
+    "blob_name": "webview.platforms.cef",
+    "blob_size": 5440,
+    "input_size": 11484
+  },
+  "module.webview.platforms.const": {
+    "blob_name": "webview.platforms",
+    "blob_size": 189,
+    "input_size": 924
+  },
+  "module.webview.platforms.edgechromium.const": {
+    "blob_name": "webview.platforms.edgechromium",
+    "blob_size": 9039,
+    "input_size": 15925
+  },
+  "module.webview.platforms.mshtml.const": {
+    "blob_name": "webview.platforms.mshtml",
+    "blob_size": 4527,
+    "input_size": 9126
+  },
+  "module.webview.platforms.win32.const": {
+    "blob_name": "webview.platforms.win32",
+    "blob_size": 1765,
+    "input_size": 3864
+  },
+  "module.webview.platforms.winforms.const": {
+    "blob_name": "webview.platforms.winforms",
+    "blob_size": 16524,
+    "input_size": 32034
+  },
+  "module.webview.screen.const": {
+    "blob_name": "webview.screen",
+    "blob_size": 2516,
+    "input_size": 4739
+  },
+  "module.webview.state.const": {
+    "blob_name": "webview.state",
+    "blob_size": 3584,
+    "input_size": 6984
+  },
+  "module.webview.util.const": {
+    "blob_name": "webview.util",
+    "blob_size": 12733,
+    "input_size": 21399
+  },
+  "module.webview.window.const": {
+    "blob_name": "webview.window",
+    "blob_size": 18548,
+    "input_size": 28576
+  },
+  "total": 13312
+}
